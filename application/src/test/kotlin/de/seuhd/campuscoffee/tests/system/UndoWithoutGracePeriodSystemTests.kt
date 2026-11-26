@@ -6,11 +6,12 @@ import org.junit.jupiter.api.Test
 import org.springframework.test.context.TestPropertySource
 
 /**
- * The system test for an undo after the grace period, with the system clock. The class sets the grace period,
- * `campus-coffee.consumption.grace-period`, to zero, so that the grace period of a coffee has passed when the next
- * request arrives. If the app did not read this key, the default grace period of 5 minutes would apply. The undo would
- * then succeed, and the test would fail. The acceptance scenarios in `consumption.feature` check the end of the default
- * grace period with the `SettableClock`.
+ * The system tests for an undo and for the undo status after the grace period, with the system clock. The class sets
+ * the grace period, `campus-coffee.consumption.grace-period`, to zero, so that the grace period of a coffee has passed
+ * when the next request arrives. If the app did not read this key, the default grace period of 5 minutes would apply.
+ * The undo would then succeed, the undo status would state that the user can undo the coffee, and both tests would
+ * fail. The acceptance scenarios in `consumption.feature` check the end of the default grace period with the
+ * `SettableClock`.
  */
 @TestPropertySource(properties = ["campus-coffee.consumption.grace-period=0s"])
 class UndoWithoutGracePeriodSystemTests : AbstractSystemTest() {
@@ -24,5 +25,16 @@ class UndoWithoutGracePeriodSystemTests : AbstractSystemTest() {
         assertThat(response.status).isEqualTo(409)
         assertThat(response.error.errorCode).isEqualTo("ConflictException")
         assertThat(consumptionRequests.retrieveConsumption(userId).body.count).isEqualTo(1)
+    }
+
+    @Test
+    fun `getting the undo status with a grace period of zero returns undoable false`() {
+        val userId = userFixture("maxmustermann").persistedId
+        consumptionRequests.addCoffee(userId).requireStatus(200)
+
+        val status = consumptionRequests.retrieveUndoStatus(userId).body
+
+        assertThat(status.undoable).isFalse()
+        assertThat(status.undoableUntil).isNull()
     }
 }

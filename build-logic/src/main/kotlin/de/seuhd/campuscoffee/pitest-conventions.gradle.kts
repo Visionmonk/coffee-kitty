@@ -18,7 +18,6 @@ configure<PitestPluginExtension> {
     failWhenNoMutations.set(false)
     // ADR-010 the classes and the minimums of the mutation tests
     targetClasses.set(listOf("de.seuhd.campuscoffee.domain.implementation.*"))
-    excludedMethods.set(listOf("undoableUntil", "closesAt"))
     avoidCallsTo.set(setOf("kotlin.jvm.internal"))
     mutationThreshold.set(90)
     testStrengthThreshold.set(90)

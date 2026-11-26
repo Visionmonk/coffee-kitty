@@ -54,7 +54,7 @@ class OpenApiDefinitionSystemTests : AbstractSystemTest() {
         /** The statuses that `ErrorResponsesCustomizer` derives from a rule of the api module, not from the domain. */
         val RULE_STATUSES = setOf(400, 401, 406, 415, 500)
 
-        /** The documented statuses without a test. The tests of the undo status (FR-9) come on 2026-12-08. */
-        val NOT_YET_TESTED = setOf(200, 404).map { Endpoint("GET", "/api/users/{userId}/consumption/undo") to it }
+        /** The documented statuses without a test. */
+        val NOT_YET_TESTED = emptyList<Pair<Endpoint, Int>>()
     }
 }

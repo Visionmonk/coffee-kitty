@@ -11,10 +11,10 @@ import java.time.ZoneOffset
 /**
  * The unit tests for [GracePeriod] with a fixed clock at 2026-01-15T12:00Z and a grace period of 5 minutes. The grace
  * period includes the instant at which it ends. The boundary at 11:55:00 splits the times of the coffees into two
- * partitions: [GracePeriod.isOpen] is true for a coffee from 11:55:00 on and false for an earlier coffee. The tests
- * take one time inside each partition (12:00:00 and 11:00:00) and the two times at the boundary. The coffee app of
- * SE@UHD has the same two tests at the boundary. The test with a grace period of 10 minutes checks that [GracePeriod]
- * reads the grace period from [ConsumptionProperties].
+ * partitions: [GracePeriod.isOpen] is true for a coffee from 11:55:00 on and false for an earlier coffee. The tests of
+ * [GracePeriod.isOpen] take one time inside each partition (12:00:00 and 11:00:00) and the two times at the boundary.
+ * The coffee app of SE@UHD has the same two tests at the boundary. The tests with a grace period of 10 minutes check
+ * that [GracePeriod] reads the grace period from [ConsumptionProperties].
  */
 class GracePeriodTest {
     private val clock: Clock = Clock.fixed(Instant.parse("2026-01-15T12:00:00Z"), ZoneOffset.UTC)
@@ -45,5 +45,23 @@ class GracePeriodTest {
         val tenMinuteGracePeriod = GracePeriod(ConsumptionProperties(Duration.ofMinutes(10)), clock)
 
         assertThat(tenMinuteGracePeriod.isOpen(LocalDateTime.parse("2026-01-15T11:54:00"))).isTrue()
+    }
+
+    @Test
+    fun `closesAt returns the time 5 minutes after the coffee`() {
+        val coffeeAddedAt = LocalDateTime.parse("2026-01-15T11:58:00")
+        val expected = LocalDateTime.parse("2026-01-15T12:03:00")
+
+        assertThat(gracePeriod.closesAt(coffeeAddedAt)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `closesAt returns the time 10 minutes after the coffee for a grace period of 10 minutes`() {
+        val properties = ConsumptionProperties(Duration.ofMinutes(10))
+        val tenMinuteGracePeriod = GracePeriod(properties, clock)
+        val coffeeAddedAt = LocalDateTime.parse("2026-01-15T11:58:00")
+        val expected = LocalDateTime.parse("2026-01-15T12:08:00")
+
+        assertThat(tenMinuteGracePeriod.closesAt(coffeeAddedAt)).isEqualTo(expected)
     }
 }

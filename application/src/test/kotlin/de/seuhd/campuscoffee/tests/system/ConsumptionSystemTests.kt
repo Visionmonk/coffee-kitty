@@ -4,17 +4,22 @@ import de.seuhd.campuscoffee.domain.model.persistedId
 import de.seuhd.campuscoffee.tests.ConsumptionJson
 import de.seuhd.campuscoffee.tests.ConsumptionRequests
 import de.seuhd.campuscoffee.tests.SystemTestUtils.AUTHENTICATION_CHALLENGE
+import de.seuhd.campuscoffee.tests.parseUtc
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * The system tests for reading the coffee count of a user, adding a coffee, and undoing a coffee. The tests send their
- * requests through [ConsumptionRequests]. The tests for an unknown user use a random id, and all other tests use the
- * user fixture `maxmustermann`.
+ * The system tests for reading the coffee count and the undo status of a user, adding a coffee, and undoing a coffee.
+ * The tests send their requests through [ConsumptionRequests]. The tests for an unknown user use a random id, and all
+ * other tests use the user fixture `maxmustermann`.
  */
 class ConsumptionSystemTests : AbstractSystemTest() {
     private val loginName = "maxmustermann"
@@ -224,6 +229,59 @@ class ConsumptionSystemTests : AbstractSystemTest() {
         assertThat(response.status).isEqualTo(401)
         assertThat(response.headers.getFirst("WWW-Authenticate")).isEqualTo(AUTHENTICATION_CHALLENGE)
         assertThat(consumption().count).isEqualTo(1)
+    }
+
+    @Test
+    fun `getting the undo status of a user without a coffee returns 200 OK with undoable false`() {
+        val response = consumptionRequests.retrieveUndoStatus(userFixtureId())
+
+        assertThat(response.status).isEqualTo(200)
+        assertThat(response.body.undoable).isFalse()
+        assertThat(response.body.undoableUntil).isNull()
+    }
+
+    @Test
+    fun `getting the undo status right after a coffee returns undoable true until 5 minutes later`() {
+        consumptionRequests.addCoffee(userFixtureId()).requireStatus(200)
+
+        val status = consumptionRequests.retrieveUndoStatus(userFixtureId()).body
+
+        assertThat(status.undoable).isTrue()
+        val inFiveMinutes = LocalDateTime.now(ZoneOffset.UTC).plusMinutes(5)
+        val tolerance = within(1, ChronoUnit.MINUTES)
+        assertThat(parseUtc(requireNotNull(status.undoableUntil))).isCloseTo(inFiveMinutes, tolerance)
+    }
+
+    @Test
+    fun `getting the undo status after undoing the only coffee returns undoable false`() {
+        consumptionRequests.addCoffee(userFixtureId()).requireStatus(200)
+        consumptionRequests.undo(userFixtureId()).requireStatus(200)
+
+        val status = consumptionRequests.retrieveUndoStatus(userFixtureId()).body
+
+        assertThat(status.undoable).isFalse()
+        assertThat(status.undoableUntil).isNull()
+    }
+
+    @Test
+    fun `getting the undo status of an unknown user returns 404 Not Found`() {
+        val userId = UUID.randomUUID()
+
+        val response = consumptionRequests.retrieveUndoStatus(userId)
+
+        assertThat(response.status).isEqualTo(404)
+        assertThat(response.error.errorCode).isEqualTo("NotFoundException")
+    }
+
+    @Test
+    fun `getting the undo status after a correction to a higher count returns undoable false`() {
+        val note = "Two coffees from yesterday"
+        consumptionRequests.correctCount(userFixtureId(), 2, note).requireStatus(200)
+
+        val status = consumptionRequests.retrieveUndoStatus(userFixtureId()).body
+
+        assertThat(status.undoable).isFalse()
+        assertThat(status.undoableUntil).isNull()
     }
 
     private companion object {

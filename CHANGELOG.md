@@ -49,6 +49,10 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - `gradle scanTests` checks the tests against the rules of `.claude/skills/review-tests`, and `gradle check` runs it.
 - Path-scoped rules for agents in `.claude/rules/`, which Claude Code loads for the files that they name.
 - ADR 014 records the reasons of the build settings, and ADR 015 what the server log records about a request.
+- Tests of the undo status (FR-9): unit tests of `undoableUntil` and `GracePeriod.closesAt`, and system tests of
+  `GET /api/users/{userId}/consumption/undo`. They are the reference solution of assignment 7.
+- `UserDataServiceIntegrationTest` checks that the database stores an email address of 3 or 254 characters and rejects
+  one of 2 or 255 characters.
 
 ### Changed
 
@@ -87,6 +91,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   Boot 4.2 reads the subtype `*+json` as JSON. `GlobalExceptionHandler` no longer maps the exception of Boot 4.1.
 - `mise.toml` pins the exact versions of Java and Gradle, and `gradle/wrapper/gradle-wrapper.properties` names the
   same Gradle for IntelliJ IDEA and Qodana. The repository still has no wrapper scripts.
+- The coverage gate and PIT no longer leave out the functions `undoableUntil`, `GracePeriod.closesAt`, and
+  `ConsumptionController.undoStatus`.
 
 ### Removed
 

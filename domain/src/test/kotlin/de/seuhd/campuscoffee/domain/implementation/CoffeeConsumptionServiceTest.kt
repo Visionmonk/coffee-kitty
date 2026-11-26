@@ -201,6 +201,83 @@ class CoffeeConsumptionServiceTest {
     }
 
     @Test
+    fun `undoableUntil returns null for a user without a coffee`() {
+        val consumption = TestFixtures.consumptionWithoutCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+
+        assertThat(service.undoableUntil(userId)).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns the time 5 minutes after the coffee`() {
+        val consumption = TestFixtures.consumptionWithRecentCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+        val expected = coffeeAddedAt.plusMinutes(5)
+
+        assertThat(service.undoableUntil(userId)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `undoableUntil returns the current time exactly 5 minutes after the coffee`() {
+        val consumption = TestFixtures.consumptionWithRecentCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+        val now = coffeeAddedAt.plusMinutes(5)
+
+        assertThat(serviceAt(now).undoableUntil(userId)).isEqualTo(now)
+    }
+
+    @Test
+    fun `undoableUntil returns null one microsecond after the grace period`() {
+        val consumption = TestFixtures.consumptionWithRecentCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+        val now = coffeeAddedAt.plusMinutes(5).plusNanos(1_000)
+
+        assertThat(serviceAt(now).undoableUntil(userId)).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns null for a coffee added one hour ago`() {
+        val consumption = TestFixtures.consumptionWithOldCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+
+        assertThat(service.undoableUntil(userId)).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns null for coffees without a stored time`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(2))
+
+        assertThat(service.undoableUntil(userId)).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns null for a count of zero with a stored time`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(0, coffeeAddedAt))
+
+        assertThat(service.undoableUntil(userId)).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns the end of the grace period of the last coffee for two recent coffees`() {
+        val earlier = coffeeAddedAt.minusMinutes(2)
+        whenever(dataService.getByUserId(userId))
+            .thenReturn(consumption(2, earlier, coffeeAddedAt))
+        val expected = coffeeAddedAt.plusMinutes(5)
+
+        assertThat(service.undoableUntil(userId)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `undoableUntil does not change the consumption`() {
+        val consumption = TestFixtures.consumptionWithRecentCoffee(user)
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption)
+
+        service.undoableUntil(userId)
+
+        verify(dataService, never()).upsert(any())
+    }
+
+    @Test
     fun `correctCount stores the corrected count and the correction`() {
         stubCorrection(consumption(3))
 

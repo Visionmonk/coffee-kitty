@@ -73,7 +73,7 @@ val coverageGate = tasks.register<JacocoCoverageVerification>("coverageGate") {
                     "de.seuhd.campuscoffee.api.controller.*"
                 )
             // ADR-010 the functions that the second rule of the gate leaves out
-            excludes = listOf("*lambda*", "*.undoableUntil(*", "*.closesAt(*", "*.undoStatus(*")
+            excludes = listOf("*lambda*")
             limit {
                 counter = "LINE"
                 value = "COVEREDCOUNT"

@@ -72,7 +72,9 @@ mutant is 3.0 points, so a minimum of 90% lets the task pass with up to three un
 The task fails when the mutation score or the test strength is below 90%. The mutation score also counts the mutants in
 code that no unit test executes, so a domain function without a unit test lowers it. The test strength counts only the
 mutants that a test executes and cannot detect such a function. On 2026-11-27, after the check of a stale count of a
-correction (ADR 025), the unit tests detected 36 of 37 mutants (97.3%), and the same mutant survived.
+correction (ADR 025), the unit tests detected 36 of 37 mutants (97.3%), and the same mutant survived. With the tests of
+the undo status (FR-9), the unit tests detect 41 of 42 mutants (97.6%), and the same mutant survives. With 42 mutants,
+the task still fails at the fourth undetected mutant.
 
 Two settings from the coffee app of SE@UHD are gone, because they showed no effect in 15 runs:
 
@@ -90,7 +92,8 @@ for every endpoint, gave 700 of 721 lines (97.1%) and 148 of 174 branches (85.1%
 after the error responses of the OpenAPI definition, gave 754 of 774 lines (97.4%) and 180 of 212 branches (84.9%). A
 fourth measurement on 2026-11-27, after the fixes and the rules of ADRs 023 to 025, gave 785 of 808 lines (97.2%) and
 205 of 248 branches (82.7%). Most of the new branches that no test covers answer an error that a test cannot cause
-through the REST API, such as a client that disconnects.
+through the REST API, such as a client that disconnects. With the tests of the undo status (FR-9), the tests cover 798
+of 808 lines (98.8%) and 213 of 248 branches (85.9%).
 
 The minimums are on purpose about 7 and 5 points below the measured values. A minimum close to the measured value makes
 developers write tests only to reach the number. Such tests check implementation details and are more than the code
@@ -164,6 +167,5 @@ lock. Only a step that hangs reaches the limit of 10 seconds.
 * PIT runs with its default timeout. If a slower machine reports a mutant as timed out, raise the constant and record
   the measurement.
 * Raise both minimums of PIT when the number of mutants grows.
-* Until 2026-12-08, the second rule of the coverage gate leaves out the three functions of the undo status (FR-9), and
-  PIT leaves out its two domain functions. Their tests are the reference solution of assignment 7, which the repository
-  does not contain before that date. Delete both exclusions when the tests are on the main branch.
+* Until 2026-12-08, the second rule of the coverage gate left out the three functions of the undo status (FR-9), and PIT
+  left out its two domain functions, because their tests were the reference solution of assignment 7.
