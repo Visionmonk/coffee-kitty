@@ -55,6 +55,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   one of 2 or 255 characters.
 - `Consumption.tla` models the undo status (FR-9), and `ConsumptionConformanceTest` compares the result of
   `undoableUntil` with the model in each state.
+- Acceptance scenarios of FR-4 and FR-10 in `deposit.feature`, which `CucumberTests` skips while they have the tag
+  `@unimplemented`. `KittyRequests` sends their requests and reads only the field `balanceCents` of a response.
 
 ### Changed
 

@@ -56,3 +56,4 @@ Who: developer of the change. When: before the merge. Where: GitHub Actions.
 - FR-10 and FR-15 depend on this requirement: A deposit also raises the kitty balance by the deposit amount (FR-10), and
   FR-15 reports the balance that a deposit raises.
 - The smallest deposit is 0.01 €, because Coffee Kitty counts money in euro cents (GLOSSARY.md).
+- Verified by: deposit.feature, the scenario "Two deposits raise the balance of a user".

@@ -27,12 +27,16 @@ Test each part of the code at the level that can detect its faults:
   `tests/acceptance/`. `CucumberSpringConfiguration` replaces the `Clock` bean with a `SettableClock`, which the steps
   set to the times of the scenario. A step names a user by login name and looks up the id with
   `ConsumptionRequests.userId`.
+- `CucumberTests` skips every scenario with the tag `@unimplemented`, such as the scenarios of FR-4 and FR-10 in
+  `deposit.feature`, which the app does not implement yet. Delete the tag when you start to implement the requirements,
+  because `gradle build` otherwise passes without running their scenarios. The filter is not in `cucumber.properties`,
+  so that IntelliJ IDEA runs such a scenario when you start it from its feature file.
 
 ## Requests of the system and acceptance tests
 
-- Send every request through `UserRequests` and `ConsumptionRequests`, and never build an HTTP request in a test, so
-  that a reader of a test does not need to know the REST API. Only `ErrorResponseSystemTests` builds its requests,
-  because the request itself is under test.
+- Send every request through `UserRequests`, `ConsumptionRequests`, and `KittyRequests`, and never build an HTTP request
+  in a test, so that a reader of a test does not need to know the REST API. Only `ErrorResponseSystemTests` builds its
+  requests, because the request itself is under test.
 - Use no class of the api module, such as a DTO (ADR-007). A request body is a map with the JSON field names, such as
   `mapOf("delta" to 1)`. Parse a response into a class of `Json.kt`, such as `UserJson`, and a timestamp with
   `parseUtc`. When an endpoint gets a new field, add the field to its class in `Json.kt`.

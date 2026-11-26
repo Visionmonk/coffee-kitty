@@ -4,6 +4,7 @@ import de.seuhd.campuscoffee.data.tests.DatabaseCleaner
 import de.seuhd.campuscoffee.domain.ports.internal.UserInternalService
 import de.seuhd.campuscoffee.domain.tests.TestFixtures
 import de.seuhd.campuscoffee.tests.ConsumptionRequests
+import de.seuhd.campuscoffee.tests.KittyRequests
 import de.seuhd.campuscoffee.tests.SystemTestUtils
 import de.seuhd.campuscoffee.tests.SystemTestUtils.configurePostgresContainer
 import de.seuhd.campuscoffee.tests.SystemTestUtils.configureServerAddress
@@ -61,6 +62,17 @@ class CucumberSpringConfiguration(
         fun consumptionRequests(
             @Value($$"${local.server.port}") port: Int
         ): ConsumptionRequests = ConsumptionRequests(SystemTestUtils.clientFor(port))
+
+        /**
+         * Returns the requests for deposits and balances, lazy like [consumptionRequests].
+         *
+         * @param port the port of the embedded web server
+         */
+        @Bean
+        @Lazy
+        fun kittyRequests(
+            @Value($$"${local.server.port}") port: Int
+        ): KittyRequests = KittyRequests(SystemTestUtils.clientFor(port))
     }
 
     companion object {

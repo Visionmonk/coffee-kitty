@@ -32,4 +32,5 @@ Who: developer of the change. When: before the merge. Where: GitHub Actions.
 - Parent, from the team assistant: "A deposit raises their balance and the kitty by the same amount."
 - Depends on FR-4: FR-4 specifies which deposits Coffee Kitty records and which requests it refuses.
 - FR-16 depends on this requirement: FR-16 reports the kitty balance that a deposit raises.
+- Verified by: deposit.feature, the scenario "The deposits of two users raise the kitty balance".
 - This requirement had the ID FR-4b until 2026-11-24. No release of Coffee Kitty contains that ID.
