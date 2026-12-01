@@ -1,7 +1,7 @@
 @startuml
 !pragma layout smetana
 hide empty description
-title Coffee count of a user (FR-3, FR-8, FR-13)
+title Coffee count of a user (FR-3, FR-8, FR-9, FR-13)
 state "A user adds and undoes coffees" as q0 {
   state "The coffee count is 0" as q0s0
   state "The coffee count is above 0" as q0p0 {

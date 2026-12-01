@@ -283,7 +283,7 @@ class ConsumptionConformanceTest {
 
     private inner class App(
         state: ModelState,
-        timing: Timing,
+        private val timing: Timing,
         private val counts: Counts
     ) {
         private val start = concretize(state, timing, counts)
@@ -317,6 +317,8 @@ class ConsumptionConformanceTest {
                 "RefuseCoffee" -> refuse<ConflictException>(input) { service.applyDelta(userId, 1) }
                 "RefuseDelta" -> refuse<ValidationException>(input) { service.applyDelta(userId, input.delta) }
                 "Undo" -> service.undo(userId)
+                "ReportUndoable" -> assertUndoStatus(stored.coffeeTimes.last().plus(grace))
+                "ReportNotUndoable" -> assertUndoStatus(null)
                 "Correct" -> correct(input)
                 "RefuseCorrection" -> refuse<ValidationException>(input) { correct(input) }
                 "RefuseStaleCorrection" -> refuse<StaleDataException>(input) { correct(input) }
@@ -334,6 +336,12 @@ class ConsumptionConformanceTest {
                 if (input.byAdmin) admin else user,
                 input.expectedCount
             )
+        }
+
+        private fun assertUndoStatus(expected: LocalDateTime?) {
+            assertThat(service.undoableUntil(userId))
+                .describedAs("undo status with %s counts and %s times", counts, timing)
+                .isEqualTo(expected)
         }
 
         private inline fun <reified T : Throwable> refuse(

@@ -53,6 +53,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   `GET /api/users/{userId}/consumption/undo`. They are the reference solution of assignment 7.
 - `UserDataServiceIntegrationTest` checks that the database stores an email address of 3 or 254 characters and rejects
   one of 2 or 255 characters.
+- `Consumption.tla` models the undo status (FR-9), and `ConsumptionConformanceTest` compares the result of
+  `undoableUntil` with the model in each state.
 
 ### Changed
 

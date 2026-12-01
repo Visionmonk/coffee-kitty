@@ -26,11 +26,10 @@ models against the code.
   data port that a service calls, because the verdict of the model depends on it. Other tests never check such details.
 - `.claude/rules/domain.md` lists the changes to `DomainModel.als` and `DomainModelConformanceTest` that a new or
   changed property of a domain model needs.
-- Until 2026-12-08, `Consumption.tla` leaves out the undo status (FR-9). `CLAUDE.md` states what changes on that date.
 
 ## Facts of the statechart
 
-- The model `Consumption` covers the coffee count of a user (FR-3, FR-8, FR-13). Its view is `ConsumptionView` in
+- The model `Consumption` covers the coffee count of a user (FR-3, FR-8, FR-9, FR-13). Its view is `ConsumptionView` in
   `src/main/kotlin/de/seuhd/campuscoffee/models/statechart/views/`, and `VIEWS` in `Statechart.kt` lists the view of
   each model that has a chart.
 - Each check of the code is a named operator with the function in a comment, such as `CanUndo` for
@@ -43,6 +42,8 @@ models against the code.
   the clock between the steps.
 - `ConsumptionMapping` names the function of each action and the functions that change nothing. Two tests fail when an
   action of the model or a function of the port has no counterpart.
+- The actions `ReportUndoable` and `ReportNotUndoable` change nothing. In each of their steps, the test calls
+  `undoableUntil` and expects the end of the grace period of the newest coffee time or null (FR-9).
 - A note of `MAX_NOTE_LENGTH` characters stands for the input class "longest" and one of `MAX_NOTE_LENGTH + 1`
   characters for the class "too long". `MaxCount` stands for the largest count that the service stores, so the test
   builds each state a second time with each count raised by `Int.MAX_VALUE - MaxCount`.

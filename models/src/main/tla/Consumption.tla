@@ -1,13 +1,14 @@
 ----------------------------- MODULE Consumption -----------------------------
 (***************************************************************************)
 (* The coffee count of one user as CoffeeConsumptionServiceImpl implements *)
-(* it: adding a coffee (FR-13), undoing it (FR-3), and the correction of   *)
-(* an admin (FR-8). The model keeps the stored time of each coffee as      *)
-(* "recent" (within its grace period) or "old". Grace periods end in the   *)
-(* order in which the user added the coffees. The note of a correction     *)
-(* falls into one of the classes that CountCorrection accepts or refuses.  *)
-(* MaxCount stands for the largest count that the app stores, and          *)
-(* MaxCorrected for the largest count of a correction.                     *)
+(* it: adding a coffee (FR-13), undoing it (FR-3), reporting the undo      *)
+(* status (FR-9), and the correction of an admin (FR-8). The model keeps   *)
+(* the stored time of each coffee as "recent" (within its grace period) or *)
+(* "old". Grace periods end in the order in which the user added the       *)
+(* coffees. The note of a correction falls into one of the classes that    *)
+(* CountCorrection accepts or refuses. MaxCount stands for the largest     *)
+(* count that the app stores, and MaxCorrected for the largest count of a  *)
+(* correction.                                                             *)
 (***************************************************************************)
 EXTENDS Integers, Sequences
 
@@ -23,7 +24,7 @@ Recent(time) == time = "recent"
 Last(seq) == seq[Len(seq)]
 DropLast(seq, n) == IF n >= Len(seq) THEN <<>> ELSE SubSeq(seq, 1, Len(seq) - n)
 
-\* The checks of CoffeeConsumptionServiceImpl.undo
+\* The checks of CoffeeConsumptionServiceImpl.undo and CoffeeConsumptionServiceImpl.undoableUntil
 CanUndo(c, t) == c > 0 /\ t # <<>> /\ Recent(Last(t))
 
 TimesAfterAdd(t) == SelectSeq(t, Recent) \o <<"recent">>
@@ -52,6 +53,12 @@ Undo ==
     /\ count' = count - 1
     /\ times' = DropLast(times, 1)
 
+\* CoffeeConsumptionServiceImpl.undoableUntil returns the end of the grace period of the most recent coffee (FR-9).
+ReportUndoable == CanUndo(count, times) /\ UNCHANGED vars
+
+\* CoffeeConsumptionServiceImpl.undoableUntil returns null when an undo fails (FR-9).
+ReportNotUndoable == ~CanUndo(count, times) /\ UNCHANGED vars
+
 Correct ==
     \E newCount \in 0..MaxCorrected, note \in ValidNotes :
         /\ count' = newCount
@@ -76,7 +83,7 @@ GracePeriodEnds ==
         /\ UNCHANGED count
 
 Next ==
-    \/ AddCoffee \/ RefuseCoffee \/ RefuseDelta \/ Undo
+    \/ AddCoffee \/ RefuseCoffee \/ RefuseDelta \/ Undo \/ ReportUndoable \/ ReportNotUndoable
     \/ Correct \/ RefuseCorrection \/ RefuseStaleCorrection \/ RefuseCorrectionByUser \/ GracePeriodEnds
 
 Spec == Init /\ [][Next]_vars

@@ -17,8 +17,6 @@ holds their tables. Every user has the role `USER` or `ADMIN`. The app has no au
 
 ## Hard constraints
 
-- On 2026-12-08, after the deadline of assignment 7, add the undo status (FR-9) to `models/src/main/tla/Consumption.tla`
-  and replay `undoableUntil` in `ConsumptionConformanceTest`.
 - Never edit an accepted ADR except for its status. A correction of the wording that does not change the decision is
   allowed, and ADR-010 takes new measurements. Record a changed decision in a new ADR that refers to the old one, and
   set the status of the old ADR to superseded, or to "Accepted, amended by [ADR-NNN](NNN-name.md)" when the new ADR

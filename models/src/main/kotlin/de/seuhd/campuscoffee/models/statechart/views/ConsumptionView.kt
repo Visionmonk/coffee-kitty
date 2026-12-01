@@ -8,7 +8,7 @@ import de.seuhd.codeslop.models.statechart.string
 
 /** The words of the chart of `Consumption.tla`: the coffee count of a user. */
 object ConsumptionView : ChartView {
-    override val title = "Coffee count of a user (FR-3, FR-8, FR-13)"
+    override val title = "Coffee count of a user (FR-3, FR-8, FR-9, FR-13)"
 
     override val rules =
         mapOf(
@@ -56,6 +56,14 @@ object ConsumptionView : ChartView {
 
             "Undo" -> {
                 "a user undoes their most recent coffee"
+            }
+
+            "ReportUndoable" -> {
+                "a client requests the undo status, which states the end of the grace period of the most recent coffee"
+            }
+
+            "ReportNotUndoable" -> {
+                "a client requests the undo status, which states that the user cannot undo a coffee"
             }
 
             "Correct" -> {

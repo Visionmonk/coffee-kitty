@@ -30,7 +30,7 @@ class ConsumptionConcurrencyTest {
 
     @Test
     fun `each function that changes a consumption runs in one transaction`() {
-        val changing = ConsumptionMapping.FUNCTIONS.values.toSet()
+        val changing = ConsumptionMapping.FUNCTIONS.values.toSet() - ConsumptionMapping.QUERIES
         val transactional =
             CoffeeConsumptionServiceImpl::class.java.declaredMethods
                 .filter { it.name in changing }

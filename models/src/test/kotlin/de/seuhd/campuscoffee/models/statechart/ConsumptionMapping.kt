@@ -11,6 +11,8 @@ internal object ConsumptionMapping {
             "RefuseCoffee" to "applyDelta",
             "RefuseDelta" to "applyDelta",
             "Undo" to "undo",
+            "ReportUndoable" to "undoableUntil",
+            "ReportNotUndoable" to "undoableUntil",
             "Correct" to "correctCount",
             "RefuseCorrection" to "correctCount",
             "RefuseStaleCorrection" to "correctCount",
