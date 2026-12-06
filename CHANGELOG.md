@@ -123,6 +123,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   checked only the enums that it found, and it passed when it found none.
 - `gradle markdownLimits` leaves out the Markdown files that Git ignores. Until now, it failed on an ignored local file
   such as `ai-slop-report.md`, the report of an /ai-slop review.
+- The server of the system and acceptance tests listens only on 127.0.0.1. Until now, it could share its random port
+  on macOS with another process on 127.0.0.1, which then received the requests of the tests.
 
 ### Security
 

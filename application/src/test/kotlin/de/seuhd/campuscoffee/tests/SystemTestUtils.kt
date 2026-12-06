@@ -23,6 +23,8 @@ object SystemTestUtils {
     /** The login name of the user fixture who is an admin. */
     const val ADMIN_LOGIN_NAME = "jane_doe"
 
+    private const val SERVER_ADDRESS = "127.0.0.1"
+
     private val clients = ConcurrentHashMap<Int, RestTestClient>()
 
     /**
@@ -35,7 +37,7 @@ object SystemTestUtils {
         clients.computeIfAbsent(port) {
             RestTestClient
                 .bindToServer()
-                .baseUrl("http://localhost:$it")
+                .baseUrl("http://$SERVER_ADDRESS:$it")
                 .requestInterceptor(ObservedStatuses.interceptor)
                 .build()
         }
@@ -45,6 +47,16 @@ object SystemTestUtils {
     @Suppress("resource")
     private val postgresContainer: PostgreSQLContainer by lazy {
         PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine")).apply { start() }
+    }
+
+    /**
+     * Makes the server of a test context listen only on 127.0.0.1, to which [clientFor] sends the requests. On macOS, a
+     * server on all addresses can share its port with a process on 127.0.0.1, which then receives the requests.
+     *
+     * @param registry the registry of the `@DynamicPropertySource` function of the test context
+     */
+    fun configureServerAddress(registry: DynamicPropertyRegistry) {
+        registry.add("server.address") { SERVER_ADDRESS }
     }
 
     fun configurePostgresContainer(registry: DynamicPropertyRegistry) {

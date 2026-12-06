@@ -6,6 +6,7 @@ import de.seuhd.campuscoffee.domain.tests.TestFixtures
 import de.seuhd.campuscoffee.tests.ConsumptionRequests
 import de.seuhd.campuscoffee.tests.SystemTestUtils
 import de.seuhd.campuscoffee.tests.SystemTestUtils.configurePostgresContainer
+import de.seuhd.campuscoffee.tests.SystemTestUtils.configureServerAddress
 import io.cucumber.java.Before
 import io.cucumber.spring.CucumberContextConfiguration
 import org.springframework.beans.factory.annotation.Value
@@ -67,6 +68,7 @@ class CucumberSpringConfiguration(
         @DynamicPropertySource
         fun configureProperties(registry: DynamicPropertyRegistry) {
             configurePostgresContainer(registry)
+            configureServerAddress(registry)
         }
     }
 }
