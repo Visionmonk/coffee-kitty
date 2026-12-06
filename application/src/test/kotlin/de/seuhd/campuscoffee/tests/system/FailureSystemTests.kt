@@ -12,9 +12,11 @@ import org.mockito.kotlin.whenever
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 
 /**
- * The system tests for a request during which a data adapter throws an exception. Mockito spies wrap three data
- * adapters, and a test makes one of their functions throw. Because of the spies, the tests run in a Spring context of
- * their own.
+ * The system tests for a request during which a data adapter throws an exception. Because no client can make a data
+ * adapter fail through the API, these tests inject the faults and are gray-box tests. Mockito spies wrap three data
+ * adapters, and a test makes one of their functions throw. A test thus depends on the data adapter that its request
+ * calls, but it checks the outcome only through the API. ADR-002 assigns the check of the rollback to this class. The
+ * spies give the class a Spring context of its own.
  */
 class FailureSystemTests : AbstractSystemTest() {
     @MockitoSpyBean
@@ -40,7 +42,7 @@ class FailureSystemTests : AbstractSystemTest() {
         val response = userRequests.create(newUser)
 
         assertThat(response.status).isEqualTo(500)
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test

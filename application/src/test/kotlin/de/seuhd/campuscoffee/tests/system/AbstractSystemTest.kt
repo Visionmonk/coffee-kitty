@@ -3,7 +3,6 @@ package de.seuhd.campuscoffee.tests.system
 import de.seuhd.campuscoffee.Application
 import de.seuhd.campuscoffee.data.tests.DatabaseCleaner
 import de.seuhd.campuscoffee.domain.model.User
-import de.seuhd.campuscoffee.domain.ports.api.UserService
 import de.seuhd.campuscoffee.domain.ports.internal.UserInternalService
 import de.seuhd.campuscoffee.domain.tests.TestFixtures
 import de.seuhd.campuscoffee.tests.ConsumptionRequests
@@ -22,7 +21,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
  * The base class of the system tests. The Spring Boot test context uses the shared PostgreSQL container and serves the
  * API on a random port. Before each test, [beforeEach] deletes the rows of every table with the [DatabaseCleaner],
  * creates the user fixtures with a coffee count of zero, and creates [userRequests] and [consumptionRequests] for the
- * port of this context.
+ * port of this context. A test sends its requests and checks its results through the API, as a client does.
  */
 @SpringBootTest(
     classes = [Application::class],
@@ -30,10 +29,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
 )
 abstract class AbstractSystemTest {
     @Autowired
-    protected lateinit var userService: UserService
-
-    @Autowired
-    protected lateinit var userInternalService: UserInternalService
+    private lateinit var userInternalService: UserInternalService
 
     @Autowired
     private lateinit var databaseCleaner: DatabaseCleaner

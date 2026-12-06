@@ -23,7 +23,8 @@ import java.util.UUID
  * The system tests for correcting a coffee count and for listing the corrections (FR-8). The tests send their requests
  * through [ConsumptionRequests]. Before each test, the user fixture `maxmustermann` adds three coffees. The acting user
  * of the requests of FR-8 is the admin `jane_doe`, unless a test sets another acting user or leaves the header
- * `X-Acting-User` out.
+ * `X-Acting-User` out. No request can set the largest coffee count, because a correction stops at 1,000,000 (ADR-025).
+ * The test of this count writes the count through the data port and is the one gray-box test of this class.
  */
 class CorrectionSystemTests : AbstractSystemTest() {
     @Autowired

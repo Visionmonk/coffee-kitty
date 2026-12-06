@@ -39,6 +39,11 @@ Test each part of the code at the level that can detect its faults:
 - Write the names of the header `X-Acting-User` and of its challenge as literals, as `SystemTestUtils` does.
 - The client of `SystemTestUtils.clientFor` records the status of each response in `ObservedStatuses`, and
   `OpenApiDefinitionSystemTests` compares the statuses with the OpenAPI definition after the other test classes.
+- Check a result through the API, as a client does, such as the stored users with `userRequests.retrieveAll()`, and
+  call no port of the domain or the data module. Only `AbstractSystemTest` and `CucumberSpringConfiguration` prepare
+  the database, with `DatabaseCleaner` and `TestFixtures`. A gray-box test states the reason in its KDoc or a comment:
+  `FailureSystemTests` injects faults, and the test of the largest coffee count in `CorrectionSystemTests` writes the
+  count through the data port, because no request can set it.
 
 ## Test fixtures
 

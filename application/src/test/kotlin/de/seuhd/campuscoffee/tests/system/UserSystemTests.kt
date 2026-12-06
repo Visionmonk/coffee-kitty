@@ -169,7 +169,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("ValidationException")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -194,7 +194,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("ValidationException")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -222,7 +222,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("BadRequest")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -231,7 +231,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("BadRequest")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -255,7 +255,7 @@ class UserSystemTests : AbstractSystemTest() {
         assertThat(response.status).isEqualTo(401)
         assertThat(response.error.errorCode).isEqualTo("Unauthorized")
         assertThat(response.headers.getFirst("WWW-Authenticate")).isEqualTo(AUTHENTICATION_CHALLENGE)
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -264,7 +264,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(403)
         assertThat(response.error.errorCode).isEqualTo("ForbiddenException")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -275,7 +275,7 @@ class UserSystemTests : AbstractSystemTest() {
         assertThat(response.error.errorCode).isEqualTo("Unauthorized")
         assertThat(response.error.message).doesNotContain("nobody")
         assertThat(response.headers.getFirst("WWW-Authenticate")).isEqualTo(AUTHENTICATION_CHALLENGE)
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -283,7 +283,7 @@ class UserSystemTests : AbstractSystemTest() {
         val response = userRequests.create(newUser(), actingUser = "JANE_DOE")
 
         assertThat(response.status).isEqualTo(401)
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -338,7 +338,7 @@ class UserSystemTests : AbstractSystemTest() {
         val response = userRequests.create(newUser() + ("role" to "OWNER"))
 
         assertThat(response.status).isEqualTo(400)
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -347,7 +347,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("BadRequest")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -356,7 +356,7 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("BadRequest")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 
     @Test
@@ -365,6 +365,6 @@ class UserSystemTests : AbstractSystemTest() {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.error.errorCode).isEqualTo("BadRequest")
-        assertThat(userService.getAll()).hasSize(userFixtures.size)
+        assertThat(userRequests.retrieveAll().body).hasSize(userFixtures.size)
     }
 }

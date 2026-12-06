@@ -41,7 +41,8 @@ Who: developer of the change. When: before the merge. Where: GitHub Actions.
 - FR-3, FR-5, FR-8, and FR-12 depend on this requirement. An undo takes back a coffee (FR-3). A coffee lowers the
   balance (FR-5). A correction adds or removes coffees (FR-8). A rating belongs to a coffee (FR-12).
 - The last success criterion states a technical limit: 2,147,483,647 is the largest value of the PostgreSQL type
-  `integer`, which stores the coffee count. Only a correction (FR-8) can set a coffee count this high.
+  `integer`, which stores the coffee count. Since FR-8 limits a correction to 1,000,000, a coffee count reaches this
+  value only after about 2.1 billion coffees.
 - Verified by: consumption.feature, the scenarios "A user adds a coffee" and "A user adds two coffees",
   `ConsumptionSystemTests`, and `CorrectionSystemTests` for the largest coffee count.
 - Coffee Kitty 0.1.0 had this function without a requirement. This requirement records it with a new ID.
