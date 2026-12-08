@@ -62,7 +62,7 @@ class ConsumptionConformanceTest {
     private val validator = Validation.buildDefaultValidatorFactory().validator
 
     @TestFactory
-    fun `each step of the model leads the service to the state after the step`(): List<DynamicTest> =
+    fun `the stored count and coffee times match the state of the model after each step`(): List<DynamicTest> =
         graph.steps.map { step ->
             val from = graph.states.getValue(step.from)
             val to = graph.states.getValue(step.to)
@@ -114,12 +114,12 @@ class ConsumptionConformanceTest {
         }
 
     @Test
-    fun `the model with the bound of the replay breaks no rule`() {
+    fun `the model breaks no rule with the larger bounds of this test`() {
         assertThat(result.broken.map { it.name }).isEmpty()
     }
 
     @TestFactory
-    fun `random walks keep the service in a state of the model`(): List<DynamicTest> =
+    fun `the stored count and coffee times match the state of the model during random walks`(): List<DynamicTest> =
         (1..WALKS).map { walk ->
             val counts = Counts.entries[walk % Counts.entries.size]
             dynamicTest("walk $walk with $counts counts") {
@@ -146,7 +146,7 @@ class ConsumptionConformanceTest {
         }
 
     @Test
-    fun `each function of CoffeeConsumptionService is an action of the model or a listed query`() {
+    fun `each function of CoffeeConsumptionService appears in ConsumptionMapping`() {
         val functions =
             CoffeeConsumptionService::class.java.declaredMethods
                 .filterNot { it.isSynthetic }
@@ -156,7 +156,7 @@ class ConsumptionConformanceTest {
     }
 
     @Test
-    fun `each action of the model has a function of the service or moves the clock`() {
+    fun `each action of the model appears in ConsumptionMapping or moves the clock`() {
         val definition = MODEL.readText().substringAfter("\nNext ==").substringBefore("\n\n")
         val actions =
             definition
@@ -253,12 +253,12 @@ class ConsumptionConformanceTest {
 
     private enum class Counts {
         /**
-         * The counts of the model. The service refuses a coffee only at the largest count that it stores, and it
-         * corrects a count only up to 1,000,000, so the test replays `RefuseCoffee` only in [HIGH] and `Correct` here.
+         * The counts of the model. The service refuses a coffee only at `Int.MAX_VALUE` and corrects a count only up
+         * to 1,000,000. The test therefore replays `RefuseCoffee` only in [HIGH] and `Correct` only here.
          */
         LOW,
 
-        /** The counts of the model moved up, so that the largest count of the model is `Int.MAX_VALUE`. */
+        /** The counts of the model plus `Int.MAX_VALUE - MAX_COUNT`, so that `MAX_COUNT` becomes `Int.MAX_VALUE`. */
         HIGH
     }
 

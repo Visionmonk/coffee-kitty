@@ -18,7 +18,7 @@ import java.nio.file.Path
  */
 class ConsumptionConcurrencyTest {
     @Test
-    fun `with the row lock, concurrent requests end in a state that they also reach one after another`() {
+    fun `concurrent requests with the row lock end in a state that they also reach one after another`() {
         assertThat(check("ConsumptionConcurrency.cfg").broken).isEmpty()
     }
 

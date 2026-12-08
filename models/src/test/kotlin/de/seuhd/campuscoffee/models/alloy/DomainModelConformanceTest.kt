@@ -37,32 +37,37 @@ import kotlin.reflect.full.primaryConstructor
 
 /**
  * Checks the Alloy model `src/main/alloy/DomainModel.als` against the domain model of the domain module. For a
- * counterexample, the test names the parts of the assertion that it breaks. A new text property fails the test until
- * [NO_NUL_ASSERTION] names its predicate. For each property of the value sig Text or Number, the test turns each value
- * class into a concrete value at the limits of the rules, such as a note of [CountCorrection.MAX_NOTE_LENGTH]
- * characters and one with a character more, and expects that `valid<Sig><Field>` and [DomainValidator] agree.
+ * counterexample, the test lists the parts of the assertion that the counterexample breaks. A new text property fails
+ * the test until [NO_NUL_ASSERTION] contains its predicate. For each property of the value sig Text or Number, the test
+ * turns each value class into a concrete value at the limits of the rules, such as a note of
+ * [CountCorrection.MAX_NOTE_LENGTH] characters and one with a character more, and expects that `valid<Sig><Field>` and
+ * [DomainValidator] agree.
  */
 class DomainModelConformanceTest {
     private val validator = DomainValidator(Validation.buildDefaultValidatorFactory().validator)
 
     @TestFactory
-    fun `each check of the Alloy model finds no counterexample, and each run finds an instance`(): List<DynamicTest> =
-        MODEL.world.allCommands.map { command ->
-            dynamicTest("${if (command.check) "check" else "run"} ${command.label}") {
+    fun `the Alloy Analyzer finds no counterexample for each check command`(): List<DynamicTest> =
+        MODEL.world.allCommands.filter { it.check }.map { command ->
+            dynamicTest(command.label) {
                 val solution = MODEL.execute(command.label)
-                if (command.check) {
-                    assertThat(brokenParts(command.label, solution))
-                        .describedAs("the parts of %s that a counterexample breaks", command.label)
-                        .isEmpty()
-                    assertThat(solution.satisfiable()).describedAs("a counterexample").isFalse()
-                } else {
-                    assertThat(solution.satisfiable()).describedAs("an instance").isTrue()
-                }
+                assertThat(brokenParts(command.label, solution))
+                    .describedAs("the parts of %s that a counterexample breaks", command.label)
+                    .isEmpty()
+                assertThat(solution.satisfiable()).describedAs("a counterexample").isFalse()
+            }
+        }
+
+    @TestFactory
+    fun `the Alloy Analyzer finds an instance for each run command`(): List<DynamicTest> =
+        MODEL.world.allCommands.filterNot { it.check }.map { command ->
+            dynamicTest(command.label) {
+                assertThat(MODEL.execute(command.label).satisfiable()).describedAs("an instance").isTrue()
             }
         }
 
     @Test
-    fun `the assertion NoTextPropertyAcceptsNUL names each text property`() {
+    fun `the assertion NoTextPropertyAcceptsNUL contains the predicate of each text property`() {
         val named = Regex("valid[A-Z]\\w*").findAll(assertion(NO_NUL_ASSERTION).toString()).map { it.value }
         val textProperties =
             MODEL.classSigs.flatMap { sig -> sig.fields.filter { it.target == "Text" }.map { predicate(sig, it) } }
@@ -70,18 +75,18 @@ class DomainModelConformanceTest {
     }
 
     @TestFactory
-    fun `each class sig of the Alloy model is a domain model with the same properties`(): List<DynamicTest> =
+    fun `each class sig of the Alloy model has the name and properties of a domain model`(): List<DynamicTest> =
         MODEL.classSigs.map { sig -> dynamicTest(sig.name) { assertMatches(sig) } }
 
     @Test
-    fun `each class of the domain model is a sig of the Alloy model`() {
+    fun `the Alloy model has a class sig for each domain model`() {
         assertThat(domainClasses().filter { it.isData }.map { it.simpleName }).containsExactlyInAnyOrderElementsOf(
             MODEL.classSigs.map { it.name }
         )
     }
 
     @Test
-    fun `the enums of the domain model are the enum sigs of the Alloy model with the same constants`() {
+    fun `the enum sigs of the Alloy model have the names and constants of the enums of the domain module`() {
         val enums =
             domainClasses().filter { it.java.isEnum }.associate { enum ->
                 enum.java.simpleName to
@@ -145,7 +150,8 @@ class DomainModelConformanceTest {
 
                 else -> {
                     fail(
-                        "The field ${field.label} has the multiplicity ${field.multiplicity}, which no property has."
+                        "The field ${field.label} has the multiplicity ${field.multiplicity}, " +
+                            "for which this test has no check."
                     )
                 }
             }
@@ -312,10 +318,10 @@ class DomainModelConformanceTest {
     private companion object {
         const val MODEL_PACKAGE = "de.seuhd.campuscoffee.domain.model"
 
-        /** The properties that every class has for storing it, which the Alloy model leaves out. */
+        /** The id and the timestamps that every class has for the database. The Alloy model leaves them out. */
         val METADATA = setOf("id", "createdAt", "updatedAt")
 
-        /** The value sigs whose classes stand for values at the limits of rules. */
+        /** The value sigs with value classes at the limits of the rules, such as `TooLongText`. */
         val RULED_VALUE_SIGS = setOf("Text", "Number")
 
         val TEXTS =
