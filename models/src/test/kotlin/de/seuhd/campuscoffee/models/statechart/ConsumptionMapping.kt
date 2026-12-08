@@ -2,9 +2,9 @@ package de.seuhd.campuscoffee.models.statechart
 
 import de.seuhd.campuscoffee.domain.ports.api.CoffeeConsumptionService
 
-/** The link between the models of the consumption and [CoffeeConsumptionService]. */
+/** The functions of [CoffeeConsumptionService] for the actions of `Consumption.tla`. */
 internal object ConsumptionMapping {
-    /** The function of [CoffeeConsumptionService] that each action of `Consumption.tla` calls. */
+    /** The function of [CoffeeConsumptionService] that ConsumptionConformanceTest calls for each action. */
     val FUNCTIONS =
         mapOf(
             "AddCoffee" to "applyDelta",
@@ -19,6 +19,6 @@ internal object ConsumptionMapping {
             "RefuseCorrectionByUser" to "correctCount"
         )
 
-    /** The functions of [CoffeeConsumptionService] that change nothing. */
+    /** The functions of [CoffeeConsumptionService] that only read a consumption or its corrections. */
     val QUERIES = setOf("getByUserId", "undoableUntil", "getCorrections")
 }

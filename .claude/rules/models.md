@@ -40,18 +40,17 @@ models against the code.
   coffee times, including the last instant of a grace period, calls the function of the action, and compares the result
   with the state after the step. Random walks start at the initial state, let the service build its own state, and move
   the clock between the steps.
-- `ConsumptionMapping` names the function of each action and the functions that change nothing. Two tests fail when an
-  action of the model or a function of the port has no counterpart.
-- The actions `ReportUndoable` and `ReportNotUndoable` change nothing. In each of their steps, the test calls
-  `undoableUntil` and expects the end of the grace period of the newest coffee time or null (FR-9).
+- `ConsumptionMapping` contains the function of the port for each action and the functions that only read. Two tests
+  fail when an action of the model or a function of the port is missing from it. For the actions `ReportUndoable` and
+  `ReportNotUndoable` (FR-9), which change nothing, the test calls `undoableUntil` and expects the end of the grace
+  period of the newest coffee time or null.
 - A note of `MAX_NOTE_LENGTH` characters stands for the input class "longest" and one of `MAX_NOTE_LENGTH + 1`
-  characters for the class "too long". `MaxCount` stands for the largest count that the service stores, so the test
-  builds each state a second time with each count raised by `Int.MAX_VALUE - MaxCount`.
+  characters for the class "too long". `MaxCount` stands for `Int.MAX_VALUE`, the count at which the service refuses a
+  coffee. The test therefore builds each state a second time with each count raised by `Int.MAX_VALUE - MaxCount`.
 - `ConsumptionConcurrency.tla` has no chart. It extends `Consumption.tla` and computes the result of each request with
   its operators, which the replay test of `Consumption.tla` checks against the service. Its rule `Serializable`
   requires that the requests end in a state that some order of the same requests reaches one after another.
   `ConsumptionConcurrencyTest` checks the model with and without the row lock and checks that each function that changes
   a consumption runs in a transaction. `ConsumptionConformanceTest` checks the other assumption of the model, that each
   such function reads the consumption with `getByUserIdForUpdate`.
-- The models leave out more stored coffee times than the bound allows and time that passes while concurrent requests
-  run.
+- The models cover at most `MaxCount` stored coffee times, and time does not pass while concurrent requests run.

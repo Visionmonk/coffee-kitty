@@ -40,7 +40,9 @@ only with `-Pmodels`, and CI includes it only in se-uhd/coffee-kitty. `gradle -P
 
 * A rule of a TLA+ model or an assertion of the Alloy model breaks.
 * A diagram in `doc/statecharts/` or `doc/class-diagrams/` differs from its model.
-* `ConsumptionConformanceTest` replays a step of `Consumption.tla` that `CoffeeConsumptionServiceImpl` does not take.
+* After a step of `Consumption.tla` that `ConsumptionConformanceTest` replays, the count or the coffee times that
+  `CoffeeConsumptionServiceImpl` stores differ from the state of the model, or `undoableUntil` returns another undo
+  status.
 * `DomainModelConformanceTest` finds a class, a property, or a rule for a value that differs from `DomainModel.als`.
 
 ## Consequences
@@ -52,10 +54,11 @@ only with `-Pmodels`, and CI includes it only in se-uhd/coffee-kitty. `gradle -P
   release of TLC, so a developer updates its version in `mise.toml` by hand.
 * The build needs no Graphviz, because PlantUML lays out the diagrams with Smetana. PlantUML measures text with the
   fonts of the platform, so the check compares the PlantUML source that each SVG embeds, not the bytes of the SVG.
-* The models have bounds, such as the largest count `MaxCount` and a scope of 4 objects in Alloy. A fault that needs
-  larger values can stay hidden. The replay test therefore builds each state of the model a second time with counts up
-  to `Int.MAX_VALUE`.
+* The models have bounds, such as `MaxCount`, which stands for the largest count `Int.MAX_VALUE`, and the scope of an
+  Alloy command, such as 5 objects of each sig in `check AsManyConsumptionsAsUsers for 5`. A fault that needs larger
+  values can stay hidden. The replay test therefore builds each state of the model a second time with the counts moved
+  up, so that `MaxCount` becomes `Int.MAX_VALUE`.
 * A change to `CoffeeConsumptionServiceImpl` or to a class in `domain/.../model/` needs a change to its model before it
   goes to `main` of se-uhd/coffee-kitty (`.claude/rules/domain.md`). A fork, such as the fork of a student, does not.
-* The model leaves out the undo status (FR-9) until 2026-12-08, because the tests of the undo status are the reference
+* The model left out the undo status (FR-9) until 2026-12-08, because the tests of the undo status were the reference
   solution of assignment 7.

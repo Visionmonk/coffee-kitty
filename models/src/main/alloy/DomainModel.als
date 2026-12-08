@@ -106,7 +106,7 @@ check AsManyConsumptionsAsUsers for 5
 
 /*
  * No text property accepts the NUL character (TextPatterns.NO_NUL_CHARACTER or a stricter pattern). The assertion
- * names the predicate of each Text field.
+ * contains the predicate of each Text field.
  */
 assert NoTextPropertyAcceptsNUL {
     not validUserLoginName[TextWithNul]

@@ -46,8 +46,8 @@ The API uses the third option:
 ## Consequences
 
 * A new endpoint, or a new status that a test receives, fails the build until the definition documents it.
-* `NOT_YET_TESTED` holds the statuses 200 and 404 of `GET /api/users/{userId}/consumption/undo` until 2026-12-08,
-  because the tests of the undo status are the solution of assignment 7 (`CLAUDE.md`).
+* `NOT_YET_TESTED` held the statuses 200 and 404 of `GET /api/users/{userId}/consumption/undo` until 2026-12-08,
+  because the tests of the undo status were the solution of assignment 7.
 * The definition does not document 405 for a wrong method, 404 for an unknown path, or HEAD requests, because OpenAPI
   has no operation for them.
 * `OpenApiDefinitionSystemTests` fails when it runs alone, because then no other test has received a status.

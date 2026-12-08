@@ -6,7 +6,7 @@ import de.seuhd.codeslop.models.statechart.int
 import de.seuhd.codeslop.models.statechart.items
 import de.seuhd.codeslop.models.statechart.string
 
-/** The words of the chart of `Consumption.tla`: the coffee count of a user. */
+/** The labels of the states and steps in the chart of `Consumption.tla`, the coffee count of a user. */
 object ConsumptionView : ChartView {
     override val title = "Coffee count of a user (FR-3, FR-8, FR-9, FR-13)"
 
@@ -51,7 +51,7 @@ object ConsumptionView : ChartView {
             }
 
             "RefuseCoffee" -> {
-                "the app refuses a coffee at the largest coffee count that it can store"
+                "the app refuses a coffee at a count of 2,147,483,647"
             }
 
             "Undo" -> {
