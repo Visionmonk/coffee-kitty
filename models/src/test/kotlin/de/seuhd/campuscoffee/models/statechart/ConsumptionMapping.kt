@@ -19,6 +19,6 @@ internal object ConsumptionMapping {
             "RefuseCorrectionByUser" to "correctCount"
         )
 
-    /** The functions of [CoffeeConsumptionService] that only read a consumption or its corrections. */
+    /** The functions of [CoffeeConsumptionService] that change nothing. */
     val QUERIES = setOf("getByUserId", "undoableUntil", "getCorrections")
 }

@@ -37,12 +37,12 @@ models against the code.
   periods in the order of the coffees.
 - `ConsumptionConformanceTest` in `models/src/test/kotlin/` runs TLC with a larger bound than the chart
   (`ConsumptionReplay.cfg`). For each step, it builds the state before the step in the service with several sets of
-  coffee times, including the last instant of a grace period, calls the function of the action, and compares the result
-  with the state after the step. Random walks start at the initial state, let the service build its own state, and move
-  the clock between the steps.
-- `ConsumptionMapping` contains the function of the port for each action and the functions that only read. Two tests
-  fail when an action of the model or a function of the port is missing from it. For the actions `ReportUndoable` and
-  `ReportNotUndoable` (FR-9), which change nothing, the test calls `undoableUntil` and expects the end of the grace
+  coffee times, including the last instant of a grace period, and calls the function of the action. It expects the
+  exception of a refusing action and compares the stored count and coffee times with the state after the step. Random
+  walks start at the initial state, let the service build its own state, and move the clock between the steps.
+- `ConsumptionMapping` contains the function of the port for each action and the functions that change nothing. Two
+  tests fail when an action of the model or a function of the port is missing from it. For the actions `ReportUndoable`
+  and `ReportNotUndoable` (FR-9), which change nothing, the test calls `undoableUntil` and expects the end of the grace
   period of the newest coffee time or null.
 - A note of `MAX_NOTE_LENGTH` characters stands for the input class "longest" and one of `MAX_NOTE_LENGTH + 1`
   characters for the class "too long". `MaxCount` stands for `Int.MAX_VALUE`, the count at which the service refuses a

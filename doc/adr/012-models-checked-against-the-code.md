@@ -40,9 +40,9 @@ only with `-Pmodels`, and CI includes it only in se-uhd/coffee-kitty. `gradle -P
 
 * A rule of a TLA+ model or an assertion of the Alloy model breaks.
 * A diagram in `doc/statecharts/` or `doc/class-diagrams/` differs from its model.
-* After a step of `Consumption.tla` that `ConsumptionConformanceTest` replays, the count or the coffee times that
-  `CoffeeConsumptionServiceImpl` stores differ from the state of the model, or `undoableUntil` returns another undo
-  status.
+* In a step of `Consumption.tla` that `ConsumptionConformanceTest` replays, `CoffeeConsumptionServiceImpl` accepts or
+  refuses the call differently from the model, returns another undo status, or stores another count or other coffee
+  times.
 * `DomainModelConformanceTest` finds a class, a property, or a rule for a value that differs from `DomainModel.als`.
 
 ## Consequences

@@ -52,7 +52,9 @@ import kotlin.random.Random
 /**
  * Replays the model `src/main/tla/Consumption.tla` on [CoffeeConsumptionServiceImpl], with the larger bound of
  * `ConsumptionReplay.cfg`, as the section Link the model to the code of `.claude/skills/statechart/SKILL.md` describes.
- * The test maps each stored coffee time to "recent" when its grace period is open and to "old" otherwise.
+ * The test maps each stored coffee time to "recent" when its grace period is open and to "old" otherwise. The service
+ * matches the model in a step when it refuses the call of a refusing action with the exception of that action,
+ * returns the undo status of the model, and stores the count and coffee times of the state after the step.
  */
 class ConsumptionConformanceTest {
     private val grace: Duration = Duration.ofMinutes(5)
@@ -62,7 +64,7 @@ class ConsumptionConformanceTest {
     private val validator = Validation.buildDefaultValidatorFactory().validator
 
     @TestFactory
-    fun `the stored count and coffee times match the state of the model after each step`(): List<DynamicTest> =
+    fun `the service matches the model in each step`(): List<DynamicTest> =
         graph.steps.map { step ->
             val from = graph.states.getValue(step.from)
             val to = graph.states.getValue(step.to)
@@ -119,7 +121,7 @@ class ConsumptionConformanceTest {
     }
 
     @TestFactory
-    fun `the stored count and coffee times match the state of the model during random walks`(): List<DynamicTest> =
+    fun `the service matches the model in each step of a random walk`(): List<DynamicTest> =
         (1..WALKS).map { walk ->
             val counts = Counts.entries[walk % Counts.entries.size]
             dynamicTest("walk $walk with $counts counts") {
