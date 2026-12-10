@@ -99,6 +99,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   same Gradle for IntelliJ IDEA and Qodana. The repository still has no wrapper scripts.
 - The coverage gate and PIT no longer leave out the functions `undoableUntil`, `GracePeriod.closesAt`, and
   `ConsumptionController.undoStatus`.
+- The domain service of each kind of payment checks the limits of the amount, and not a constraint on `Payment`
+  (ADR 027, which amends ADR 009).
 
 ### Removed
 

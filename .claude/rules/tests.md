@@ -28,8 +28,8 @@ Test each part of the code at the level that can detect its faults:
   set to the times of the scenario. A step names a user by login name and looks up the id with
   `ConsumptionRequests.userId`.
 - `CucumberTests` skips every scenario with the tag `@unimplemented`, such as the scenarios of FR-4 and FR-10 in
-  `deposit.feature`, which the app does not implement yet. Delete the tag when you start to implement the requirements,
-  because `gradle build` otherwise passes without running their scenarios. The filter is not in `cucumber.properties`,
+  `deposit.feature`, whose requests get a 404. Delete the tag when you add the endpoints of these requests, because
+  `gradle build` otherwise passes without running their scenarios. The filter is not in `cucumber.properties`,
   so that IntelliJ IDEA runs such a scenario when you start it from its feature file.
 
 ## Requests of the system and acceptance tests
@@ -67,6 +67,9 @@ Test each part of the code at the level that can detect its faults:
   number and order of calls.
 - Do not check a framework either, such as the messages of Jackson or the rule of Spring that a lock needs a
   transaction.
+- Write a boundary value as a literal, such as `100_001`, and not from the constant of the production check, such as
+  `Payment.MAX_DEPOSIT_CENTS + 1`, because a wrong constant moves the check and the test together. `scanTests` fails
+  for such a value (rule `boundary-from-production-constant`).
 - A test may check which values a message contains or leaves out, such as the name of an invalid field, a rejected
   value, or a login name in a log message.
 - The tests in `models/` are the exception, because they check the assumptions of a model about the code

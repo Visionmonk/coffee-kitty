@@ -13,11 +13,11 @@ The migrations V6 to V12 create the tables of later features, which the coffee a
 constraints follow that app without its event log. No endpoint and no domain service uses them yet.
 
 - The price per cup, the payments, the beans, and the ratings have a domain model, a data port, an entity mapper, and a
-  data adapter. An API port, a domain service, DTOs, and a controller are missing. Only the payments have an API port,
+  data adapter. A domain service, DTOs, and a controller are missing, and only the payments have an API port,
   `PaymentService`, whose function `recordDeposit` records a deposit (FR-4 and FR-10).
 - `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`, because
   no domain service checks them yet. The limits of the amount of a payment depend on the kind of payment, so the domain
-  service of the operation has to check them.
+  service of the operation has to check them (ADR-027).
 - The expenses have only a JPA entity and a repository with the queries that a data adapter needs.
 - `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random id
   nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them. `BalanceDataServiceImpl`

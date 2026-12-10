@@ -4,7 +4,7 @@
 
 ### Status
 
-Accepted
+Accepted, amended by [ADR-027](027-limits-of-the-amount-of-a-payment.md)
 
 ### Date
 

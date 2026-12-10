@@ -10,10 +10,9 @@ import java.util.UUID
  * The requests for deposits and balances, so that a step definition or a system test does not have to build an HTTP
  * request. Each function takes the id of a user, which `ConsumptionRequests.userId` looks up for a login name.
  *
- * Coffee Kitty does not implement FR-4 (`requirements/FR-4-record-deposit.md`) and FR-10
- * (`requirements/FR-10-raise-kitty-balance.md`) yet, and every request gets a 404. The functions use the paths and the
- * fields below. They read only the field `balanceCents` of a response, so they do not depend on the other fields that
- * an implementation returns.
+ * Coffee Kitty has no endpoints for the deposits (FR-4) and the balances (FR-15 and FR-16) yet, and every request gets
+ * a 404. The functions use the paths and the fields below. They read only the field `balanceCents` of a response, so
+ * they do not depend on the other fields that an implementation returns.
  *
  * @param client the client of the server under test (see [SystemTestUtils.clientFor])
  */
