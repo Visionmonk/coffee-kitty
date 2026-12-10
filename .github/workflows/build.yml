@@ -77,7 +77,7 @@ jobs:
           if [ "$REPOSITORY" = se-uhd/coffee-kitty ]; then gradle build -Pmodels; else gradle build; fi
 
       # `gradle build` does not run the mutation tests. PIT changes the code of the domain services and fails when the
-      # unit tests of the domain module detect fewer than 90% of the changes (pitest-conventions.gradle.kts).
+      # unit tests of the domain module detect fewer of the changes than its minimums (pitest-conventions.gradle.kts).
       - name: Run the mutation tests of the domain module
         run: gradle :domain:pitest
 
