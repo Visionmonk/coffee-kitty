@@ -7,7 +7,7 @@ import jakarta.persistence.Table
 /**
  * The JPA entity of the kitty balance in euro cents. The CHECK constraints of `V11__create_balance_tables.sql` allow
  * only the row with the id [SINGLETON_ID] and reject a negative balance. `BalanceDataServiceImpl` inserts the row with
- * the first deposit. The class extends neither [Entity] nor [PersistableEntity] (ADR-021).
+ * the first raise of the kitty balance. The class extends neither [Entity] nor [PersistableEntity] (ADR-021).
  */
 @jakarta.persistence.Entity
 @Table(name = "kitty_balance")

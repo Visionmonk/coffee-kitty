@@ -158,6 +158,22 @@ seconds for each request. In the lock test of `CrudDataServiceIntegrationTest`, 
 took at most 35 ms. The wait of 500 ms is therefore 14 times as long as the second transaction would need without the
 lock. Only a step that hangs reaches the limit of 10 seconds.
 
+The concurrency test of `BalanceDataServiceIntegrationTest` starts 10 threads, as many as the connection pool of Hikari
+has by default. Each thread raises the balance of one user and the kitty balance by 100, each raise in a transaction of
+its own. In one transaction, the lock of the balance of the user makes the transactions wait for each other, and no
+raise of the kitty balance got lost without its lock. On 2026-12-10, a measurement ran 20 times for each number of
+threads against a version of the data adapter that read and wrote a balance without a lock (ADR 029):
+
+| Threads | 2 | 5 | 10 | 20 | 40 |
+|---|---|---|---|---|---|
+| Lost raises of the balance of the user | 0 | 3 | 8 | 14 to 17 | 26 to 34 |
+| Lost raises of the kitty balance | 0 | 2 to 3 | 4 to 7 | 13 to 16 | 25 to 31 |
+
+From 5 threads, every run lost raises of both balances. In 10 runs of the test, that version stored 200 and 400 or 500
+instead of 1,000 and 1,000. With the `UPDATE`, the test took 18 to 25 ms in 10 runs, so only a thread that hangs reaches
+the limit of 10 seconds. The test of a raise after a read in the same transaction runs the other transaction in the same
+thread and needs no wait.
+
 ## Consequences
 
 * Each threshold can be checked: Repeat the measurement, and compare the result with this ADR.

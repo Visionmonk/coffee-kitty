@@ -13,7 +13,6 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.transaction.annotation.Transactional
-import java.sql.SQLException
 import java.util.UUID
 
 /**
@@ -113,26 +112,10 @@ abstract class CrudDataServiceImpl<DOMAIN : DomainModel<ID>, ENTITY : Entity, RE
             ?.let { ConstraintMapping.forConstraint(it) }
             ?.duplicationFor(domain)
 
-    // External: https://www.postgresql.org/docs/current/errcodes-appendix.html PostgreSQL reports a value that its
-    // column cannot store, such as a text with the NUL character, as a data exception and not as a violated constraint.
-    private fun constraintException(exception: DataIntegrityViolationException): DataConstraintException {
-        val name = ConstraintMapping.constraintNameOf(exception)
-        val state = generateSequence<Throwable>(exception) { it.cause }.filterIsInstance<SQLException>().firstOrNull()
-        val sqlState = state?.sqlState ?: "unknown"
-        val reason =
-            when {
-                name != null -> "it violates the constraint $name"
-                sqlState.startsWith(DATA_EXCEPTION_CLASS) -> "a column cannot store one of its values"
-                else -> "it violates a constraint, and the database did not report its name"
-            }
-        val suffix = if (name == null) " (SQL state $sqlState)" else ""
-        return DataConstraintException(domainClass, reason + suffix, exception)
-    }
+    private fun constraintException(exception: DataIntegrityViolationException): DataConstraintException =
+        DataConstraintException(domainClass, ConstraintMapping.violationReason(exception), exception)
 
     private companion object {
         private val CREATION_ORDER = Sort.by("createdAt", "id")
-
-        /** The first two characters of the SQL state of a data exception, such as 22021 for the NUL character. */
-        const val DATA_EXCEPTION_CLASS = "22"
     }
 }

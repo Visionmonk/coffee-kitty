@@ -1,5 +1,6 @@
 package de.seuhd.campuscoffee.domain.ports.data
 
+import de.seuhd.campuscoffee.domain.exceptions.DataConstraintException
 import java.util.UUID
 
 /**
@@ -23,11 +24,12 @@ interface BalanceDataService {
     fun getKittyBalanceCents(): Long
 
     /**
-     * Adds [amountCents] to the balance of the user with [userId], who must be stored. A concurrent call for the same
-     * user waits until the transaction ends and then adds its amount to the raised balance.
+     * Adds [amountCents] to the balance of the user with [userId], so a negative amount lowers the balance. A call for
+     * the same user in another transaction waits until this transaction ends and then adds to the raised balance.
      *
      * @param userId      the id of the user
      * @param amountCents the amount in euro cents
+     * @throws DataConstraintException if no user has [userId]
      */
     fun raiseBalance(
         userId: UUID,
@@ -35,10 +37,11 @@ interface BalanceDataService {
     )
 
     /**
-     * Adds [amountCents] to the kitty balance. A concurrent call waits until the transaction ends and then adds its
-     * amount to the raised kitty balance.
+     * Adds [amountCents] to the kitty balance, so a negative amount lowers it. A call in another transaction waits
+     * until this transaction ends and then adds to the raised kitty balance.
      *
      * @param amountCents the amount in euro cents
+     * @throws DataConstraintException if the kitty balance would become negative
      */
     fun raiseKittyBalance(amountCents: Int)
 }

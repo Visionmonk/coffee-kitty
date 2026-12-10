@@ -24,8 +24,8 @@ import java.util.UUID
 
 /**
  * The integration tests of the tables `expenses`, `user_balance`, and `kitty_balance` against PostgreSQL. The tests
- * write and read the rows through the repositories. The table `expenses` has no data port yet, and the data port of the
- * balances cannot store the states that these tests need, such as a negative balance.
+ * write and read the rows through the repositories, because the table `expenses` has no data port yet and the data
+ * port of the balances cannot write a kitty balance with an id other than 1.
  */
 class ExpenseAndBalanceRepositoryIntegrationTest : AbstractDataIntegrationTest() {
     @Autowired
@@ -210,7 +210,7 @@ class ExpenseAndBalanceRepositoryIntegrationTest : AbstractDataIntegrationTest()
     }
 
     @Test
-    fun `findForUpdateByUserId returns the balance of the user`() {
+    fun `raiseBalance lowers the stored balance of the user by a negative amount`() {
         val userId = requireNotNull(buyer.id)
         userBalanceRepository.saveAndFlush(
             UserBalanceEntity().apply {
@@ -219,21 +219,18 @@ class ExpenseAndBalanceRepositoryIntegrationTest : AbstractDataIntegrationTest()
             }
         )
 
-        val balance = transactionTemplate.execute { userBalanceRepository.findForUpdateByUserId(userId)?.balanceCents }
+        transactionTemplate.executeWithoutResult { userBalanceRepository.raiseBalance(userId, -100) }
 
-        assertThat(balance).isEqualTo(550)
+        assertThat(userBalanceRepository.findByIdOrNull(userId)?.balanceCents).isEqualTo(450)
     }
 
     @Test
-    fun `findForUpdateById returns the kitty balance`() {
+    fun `raiseBalance lowers the stored kitty balance by a negative amount`() {
         kittyBalanceRepository.saveAndFlush(KittyBalanceEntity().apply { balanceCents = 2000 })
 
-        val balance =
-            transactionTemplate.execute {
-                kittyBalanceRepository.findForUpdateById(KittyBalanceEntity.SINGLETON_ID)?.balanceCents
-            }
+        transactionTemplate.executeWithoutResult { kittyBalanceRepository.raiseBalance(-500) }
 
-        assertThat(balance).isEqualTo(2000)
+        assertThat(kittyBalanceRepository.findByIdOrNull(KittyBalanceEntity.SINGLETON_ID)?.balanceCents).isEqualTo(1500)
     }
 
     @Test

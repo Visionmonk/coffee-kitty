@@ -12,6 +12,7 @@ import de.seuhd.campuscoffee.domain.model.DomainModel
 import de.seuhd.campuscoffee.domain.model.User
 import org.hibernate.exception.ConstraintViolationException
 import org.springframework.dao.DataIntegrityViolationException
+import java.sql.SQLException
 
 /**
  * Links a unique constraint to the domain model and the field that must be unique. `CrudDataServiceImpl.upsert` uses
@@ -88,5 +89,35 @@ class ConstraintMapping<D : DomainModel<*>>(
             }
             return null
         }
+
+        /**
+         * Returns the reason of a `DataConstraintException` for [exception]: the violated constraint, or the SQL
+         * state if the database did not report a constraint.
+         *
+         * @param exception the data integrity violation to describe
+         */
+        fun violationReason(exception: DataIntegrityViolationException): String {
+            val name = constraintNameOf(exception) ?: return violationReasonWithoutName(exception)
+            return "it violates the constraint $name"
+        }
+
+        private fun violationReasonWithoutName(exception: DataIntegrityViolationException): String {
+            val sqlState =
+                generateSequence<Throwable>(exception) { it.cause }
+                    .filterIsInstance<SQLException>()
+                    .firstOrNull()
+                    ?.sqlState ?: "unknown"
+            // External: https://www.postgresql.org/docs/current/errcodes-appendix.html PostgreSQL reports a value
+            // that its column cannot store, such as a text with the NUL character, as a data exception (class 22).
+            val reason =
+                if (sqlState.startsWith(DATA_EXCEPTION_CLASS)) {
+                    "a column cannot store one of its values"
+                } else {
+                    "it violates a constraint, and the database did not report its name"
+                }
+            return "$reason (SQL state $sqlState)"
+        }
+
+        private const val DATA_EXCEPTION_CLASS = "22"
     }
 }

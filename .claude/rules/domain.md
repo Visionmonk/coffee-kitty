@@ -20,7 +20,8 @@ paths:
 - Check the role of the acting user in the domain service with `requireAdmin` (ADR-003), not in the controller.
 - A function that changes a consumption runs in a transaction and reads the consumption with `getByUserIdForUpdate`,
   which locks the row until the transaction ends. A second request for the same user then waits and reads the changed
-  count.
+  count, but only if `getByUserIdForUpdate` is its first read of the consumption, because the query returns an entity
+  that the transaction loaded before unchanged (ADR-029).
 
 ## Value rules
 

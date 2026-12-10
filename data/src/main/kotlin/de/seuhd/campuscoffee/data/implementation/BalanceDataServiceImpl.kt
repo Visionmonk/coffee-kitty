@@ -1,9 +1,13 @@
 package de.seuhd.campuscoffee.data.implementation
 
+import de.seuhd.campuscoffee.data.persistence.ConstraintMapping
 import de.seuhd.campuscoffee.data.persistence.entities.KittyBalanceEntity
+import de.seuhd.campuscoffee.data.persistence.entities.UserBalanceEntity
 import de.seuhd.campuscoffee.data.persistence.repositories.KittyBalanceRepository
 import de.seuhd.campuscoffee.data.persistence.repositories.UserBalanceRepository
+import de.seuhd.campuscoffee.domain.exceptions.DataConstraintException
 import de.seuhd.campuscoffee.domain.ports.data.BalanceDataService
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -13,8 +17,9 @@ import java.util.UUID
  * The data adapter that implements the [BalanceDataService] port on the tables `user_balance` and `kitty_balance`. It
  * does not extend [CrudDataServiceImpl], which needs an `Entity` with a random id and timestamps.
  *
- * [raiseBalance] and [raiseKittyBalance] first insert the row with a balance of 0 if it is missing, because no
- * migration inserts a row and a lock does not cover a missing row. They then lock the row and store the raised balance.
+ * [raiseBalance] and [raiseKittyBalance] insert a missing row with a balance of 0, because no migration inserts a row,
+ * and then add the amount with one UPDATE statement, which locks the row (ADR-029). They throw a
+ * [DataConstraintException] for a violated constraint, as [CrudDataServiceImpl] does.
  */
 @Service
 class BalanceDataServiceImpl(
@@ -31,17 +36,30 @@ class BalanceDataServiceImpl(
         userId: UUID,
         amountCents: Int
     ) {
-        userBalanceRepository.insertIfMissing(userId)
-        val balance = checkNotNull(userBalanceRepository.findForUpdateByUserId(userId))
-        balance.balanceCents += amountCents
-        userBalanceRepository.saveAndFlush(balance)
+        translatingViolations(UserBalanceEntity::class.java) {
+            userBalanceRepository.insertIfMissing(userId)
+            userBalanceRepository.raiseBalance(userId, amountCents)
+        }
     }
 
+    // ADR-029 an upsert would check the amount alone against the CHECK constraint and refuse every negative amount
     @Transactional
     override fun raiseKittyBalance(amountCents: Int) {
-        kittyBalanceRepository.insertIfMissing()
-        val balance = checkNotNull(kittyBalanceRepository.findForUpdateById(KittyBalanceEntity.SINGLETON_ID))
-        balance.balanceCents += amountCents
-        kittyBalanceRepository.saveAndFlush(balance)
+        translatingViolations(KittyBalanceEntity::class.java) {
+            kittyBalanceRepository.insertIfMissing()
+            kittyBalanceRepository.raiseBalance(amountCents)
+        }
+    }
+
+    // ADR-029 a balance has no domain model, so the exception names the class of the JPA entity
+    private fun translatingViolations(
+        entityClass: Class<*>,
+        statements: () -> Unit
+    ) {
+        try {
+            statements()
+        } catch (e: DataIntegrityViolationException) {
+            throw DataConstraintException(entityClass, ConstraintMapping.violationReason(e), e)
+        }
     }
 }

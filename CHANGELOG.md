@@ -56,7 +56,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - `Consumption.tla` models the undo status (FR-9), and `ConsumptionConformanceTest` compares the result of
   `undoableUntil` with the model in each state.
 - The API port `PaymentService` with `recordDeposit` (FR-4 and FR-10), which assignment 8 asks students to implement,
-  and the data port `BalanceDataService` with a data adapter that raises a balance and the kitty balance under a lock.
+  and the data port `BalanceDataService`, whose adapter raises a balance or the kitty balance in one `UPDATE` (ADR 029).
 - Acceptance scenarios of FR-4 and FR-10 in `deposit.feature`, which `CucumberTests` skips while they have the tag
   `@unimplemented`. `KittyRequests` sends their requests and reads only the field `balanceCents` of a response.
 

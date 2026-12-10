@@ -33,12 +33,12 @@ constraints follow that app without its event log. No endpoint and no domain ser
 - Coffee Kitty does not store the price of each past coffee, so it cannot compute a balance from the stored data
   afterwards. Every operation that moves money has to change the balances in the same transaction, such as adding or
   undoing a coffee, a correction, a deposit, and an expense.
-- A domain service changes a balance through `BalanceDataService`, whose data adapter locks the row with
-  `UserBalanceRepository.findForUpdateByUserId` or `KittyBalanceRepository.findForUpdateById`, as `applyDelta` locks a
-  consumption. No domain service changes a balance yet.
-- No migration inserts a balance row, and a lock does not cover a missing row. `BalanceDataServiceImpl` therefore
-  inserts a missing row with `ON CONFLICT DO NOTHING` before it locks the row. An operation that lowers a balance needs
-  a new function of `BalanceDataService` that does the same.
+- A domain service changes a balance through `BalanceDataService`. No domain service changes a balance yet.
+- No migration inserts a balance row, so `BalanceDataServiceImpl` inserts a missing row with `ON CONFLICT DO NOTHING`.
+  It then adds the amount with one `UPDATE`, which locks the row until the transaction ends, and never writes a balance
+  that it read, because a locking query can return a stale entity from the persistence context (ADR-029).
+- A negative amount lowers a balance. The data port refuses a negative kitty balance with a `DataConstraintException`
+  (500), so the domain service of an operation that lowers the kitty balance checks the amount first.
 - A transaction locks the balance of a user before the kitty balance, because two transactions that take the two locks
   in a different order can block each other.
 - An undo has to raise the balance by the amount by which the coffee lowered it, even when the price per cup changed in
