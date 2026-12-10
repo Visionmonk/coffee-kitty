@@ -14,7 +14,8 @@ paths:
 - The port packages hold only interfaces named `*Service`, and `ports/data/` only interfaces named `*DataService`.
 - The data port of an entity that the domain changes and deletes extends `CrudDataService<DOMAIN, UUID>`. The data port
   of an entity that never changes after it is stored declares only the operations that the domain needs, as
-  `CountCorrectionDataService` does with `insert` and `getAllByUserId`.
+  `CountCorrectionDataService` does with `insert` and `getAllByUserId`. `BalanceDataService` does not extend
+  `CrudDataService` either, because a balance has no id of its own.
 - Implement the API ports and the internal ports in `domain/.../implementation/`.
 - Check the role of the acting user in the domain service with `requireAdmin` (ADR-003), not in the controller.
 - A function that changes a consumption runs in a transaction and reads the consumption with `getByUserIdForUpdate`,

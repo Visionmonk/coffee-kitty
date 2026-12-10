@@ -23,9 +23,9 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.util.UUID
 
 /**
- * The integration tests of the tables `expenses`, `user_balance`, and `kitty_balance` against PostgreSQL. Each of these
- * tables has a JPA entity and a repository but no data port yet. The tests therefore write and read the rows through
- * the repositories.
+ * The integration tests of the tables `expenses`, `user_balance`, and `kitty_balance` against PostgreSQL. The tests
+ * write and read the rows through the repositories. The table `expenses` has no data port yet, and the data port of the
+ * balances cannot store the states that these tests need, such as a negative balance.
  */
 class ExpenseAndBalanceRepositoryIntegrationTest : AbstractDataIntegrationTest() {
     @Autowired

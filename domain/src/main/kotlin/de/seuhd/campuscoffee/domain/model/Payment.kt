@@ -23,7 +23,7 @@ data class Payment(
     @field:Pattern(regexp = TextPatterns.NO_NUL_CHARACTER, message = NOTE_MESSAGE)
     val note: String? = null
 ) : DomainModel<UUID> {
-    /** The limit of a note and the message for a note that breaks it. */
+    /** The limits of a payment and the messages of the error responses for a value outside them. */
     companion object {
         /**
          * The maximum length of a note, which the team assistant set (FR-4 and FR-8). The column `payments.note` has
@@ -34,5 +34,21 @@ data class Payment(
 
         /** The message of the error response for a note that is too long or contains the NUL character. */
         const val NOTE_MESSAGE = "A note must have at most $MAX_NOTE_LENGTH characters and no NUL character."
+
+        /**
+         * The minimum amount of a deposit in euro cents. A deposit is positive (FR-4), and Coffee Kitty counts money in
+         * euro cents, so the smallest deposit is 0.01 €.
+         */
+        const val MIN_DEPOSIT_CENTS = 1
+
+        /**
+         * The maximum amount of a deposit in euro cents, 1,000.00 €. The group lead set this upper limit for every
+         * single amount of money (FR-4). It protects against a typing error of the admin.
+         */
+        const val MAX_DEPOSIT_CENTS = 100_000
+
+        /** The message of the error response for a deposit with an amount outside the two limits. */
+        const val DEPOSIT_AMOUNT_MESSAGE =
+            "A deposit must be from $MIN_DEPOSIT_CENTS to $MAX_DEPOSIT_CENTS euro cents."
     }
 }

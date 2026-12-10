@@ -13,13 +13,15 @@ The migrations V6 to V12 create the tables of later features, which the coffee a
 constraints follow that app without its event log. No endpoint and no domain service uses them yet.
 
 - The price per cup, the payments, the beans, and the ratings have a domain model, a data port, an entity mapper, and a
-  data adapter. An API port, a domain service, DTOs, and a controller are missing.
+  data adapter. An API port, a domain service, DTOs, and a controller are missing. Only the payments have an API port,
+  `PaymentService`, whose function `recordDeposit` records a deposit (FR-4 and FR-10).
 - `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`, because
   no domain service checks them yet. The limits of the amount of a payment depend on the kind of payment, so the domain
   service of the operation has to check them.
-- The expenses and the balances have only a JPA entity and a repository with the queries and locks that a data adapter
-  needs. `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random
-  id nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them.
+- The expenses have only a JPA entity and a repository with the queries that a data adapter needs.
+- `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random id
+  nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them. `BalanceDataServiceImpl`
+  therefore reads and writes the balances through the repositories.
 - `ExpenseEntity.expenseType` is a `String` with the values `BEANS` and `OTHER`, which MapStruct can map to the
   constants of a domain enum with these names.
 - No migration stores a price, and every test starts with empty tables, so `CoffeePriceDataService.findCurrent` returns
@@ -31,10 +33,14 @@ constraints follow that app without its event log. No endpoint and no domain ser
 - Coffee Kitty does not store the price of each past coffee, so it cannot compute a balance from the stored data
   afterwards. Every operation that moves money has to change the balances in the same transaction, such as adding or
   undoing a coffee, a correction, a deposit, and an expense.
-- A domain service locks a balance with `UserBalanceRepository.findForUpdateByUserId` or
-  `KittyBalanceRepository.findForUpdateById` through its data adapter, as `applyDelta` locks a consumption.
-- No migration inserts a balance row. The first operation that changes a balance has to insert its row, unless
-  `UserServiceImpl.create` creates the row of a new user together with the consumption.
+- A domain service changes a balance through `BalanceDataService`, whose data adapter locks the row with
+  `UserBalanceRepository.findForUpdateByUserId` or `KittyBalanceRepository.findForUpdateById`, as `applyDelta` locks a
+  consumption. No domain service changes a balance yet.
+- No migration inserts a balance row, and a lock does not cover a missing row. `BalanceDataServiceImpl` therefore
+  inserts a missing row with `ON CONFLICT DO NOTHING` before it locks the row. An operation that lowers a balance needs
+  a new function of `BalanceDataService` that does the same.
+- A transaction locks the balance of a user before the kitty balance, because two transactions that take the two locks
+  in a different order can block each other.
 - An undo has to raise the balance by the amount by which the coffee lowered it, even when the price per cup changed in
   between (FR-11). The column `coffee_times.price_cents` (V12) holds this amount, and no JPA entity maps it yet. The
   implementation of FR-5 has to store the price with the time of each coffee, for example in an embeddable class with
